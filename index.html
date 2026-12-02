@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Sinatura</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #111827;
+         display: flex; flex-direction: column; padding: 14px; gap: 10px; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 0; font-size: 15px; line-height: 1.35; color: #374151; }
+  #caixa { position: relative; flex: 1; min-height: 220px; background: #fff; border: 2px solid #9ca3af; border-radius: 10px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #lina { position: absolute; left: 8%; right: 8%; bottom: 22%; border-bottom: 1px dashed #9ca3af; pointer-events: none; }
+  #pista { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; color: #9ca3af; font-size: 14px; pointer-events: none; }
+  .botons { display: flex; gap: 10px; }
+  button { flex: 1; font-size: 18px; padding: 14px; border-radius: 10px; border: 0; font-weight: 600; }
+  #borrar { background: #e5e7eb; color: #111827; flex: 0 0 34%; }
+  #enviar { background: #0f766e; color: #fff; }
+  #enviar:disabled { background: #9ca3af; }
+  #aviso { font-size: 14px; color: #b91c1c; min-height: 18px; }
+  #final { display: none; flex-direction: column; gap: 12px; align-items: center; text-align: center; }
+  #final img { max-width: 100%; background: #fff; border: 1px solid #9ca3af; border-radius: 10px; }
+  #final a { font-size: 17px; color: #0f766e; font-weight: 600; }
+  small { color: #6b7280; font-size: 12px; line-height: 1.3; }
+</style>
+</head>
+<body>
+  <div id="asinar" style="display:contents">
+    <h1>Sinatura / Firma</h1>
+    <p>Asine co dedo dentro do cadro e prema <b>Enviar</b>. Escolla WhatsApp e o contacto que lle mandou esta ligazón.<br>
+       <span style="color:#6b7280">Firme con el dedo dentro del recuadro y pulse <b>Enviar</b>. Elija WhatsApp y el contacto que le envió este enlace.</span></p>
+    <div id="caixa">
+      <canvas id="c"></canvas>
+      <div id="lina"></div>
+      <div id="pista">asine aquí / firme aquí</div>
+    </div>
+    <div id="aviso"></div>
+    <div class="botons">
+      <button id="borrar" type="button">Borrar</button>
+      <button id="enviar" type="button" disabled>Enviar</button>
+    </div>
+    <small>Ao enviar, autoriza que esta sinatura se poña nas autorizacións de representación que recibiu en PDF. Esta páxina non garda nin envía nada por si mesma: a sinatura só sae do seu teléfono cando vostede a comparte.</small>
+  </div>
+  <div id="final">
+    <h1>Falta un paso</h1>
+    <p>Manteña premida a imaxe, escolla «Compartir» ou «Gardar» e mándea por WhatsApp a quen lle enviou a ligazón.<br>
+       <span style="color:#6b7280">Mantenga pulsada la imagen, elija «Compartir» o «Guardar» y envíela por WhatsApp a quien le mandó el enlace.</span></p>
+    <img id="img" alt="sinatura">
+    <a id="baixar" download="sinatura.png">Gardar a imaxe</a>
+  </div>
+<script>
+(function () {
+  var c = document.getElementById('c'), ctx = c.getContext('2d');
+  var enviar = document.getElementById('enviar'), aviso = document.getElementById('aviso');
+  var tracos = [], actual = null, dpr = Math.max(1, window.devicePixelRatio || 1);
+
+  function axustar() {
+    var r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    pintar();
+  }
+  function pintar() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1f5c'; ctx.lineWidth = 2.6 * dpr;
+    tracos.forEach(function (t) {
+      ctx.beginPath();
+      if (t.length === 1) { ctx.arc(t[0].x * c.width, t[0].y * c.height, 1.3 * dpr, 0, 6.3); ctx.fillStyle = '#0b1f5c'; ctx.fill(); return; }
+      ctx.moveTo(t[0].x * c.width, t[0].y * c.height);
+      for (var i = 1; i < t.length; i++) ctx.lineTo(t[i].x * c.width, t[i].y * c.height);
+      ctx.stroke();
+    });
+  }
+  function punto(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+  function lonxitude() { var n = 0; tracos.forEach(function (t) { n += t.length; }); return n; }
+
+  c.addEventListener('pointerdown', function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); actual = [punto(e)]; tracos.push(actual); pintar(); });
+  c.addEventListener('pointermove', function (e) { if (!actual) return; e.preventDefault(); actual.push(punto(e)); pintar(); });
+  function fin() { actual = null; enviar.disabled = lonxitude() < 12; document.getElementById('pista').style.display = tracos.length ? 'none' : ''; }
+  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+  document.getElementById('borrar').addEventListener('click', function () { tracos = []; aviso.textContent = ''; pintar(); fin(); });
+  window.addEventListener('resize', axustar); axustar();
+
+  // PNG transparente, recortado ao trazo
+  function exportar() {
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+    tracos.forEach(function (t) { t.forEach(function (p) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); });
+    var m = 10 * dpr, sx = Math.max(0, x0 * c.width - m), sy = Math.max(0, y0 * c.height - m);
+    var sw = Math.min(c.width - sx, (x1 - x0) * c.width + 2 * m), sh = Math.min(c.height - sy, (y1 - y0) * c.height + 2 * m);
+    var o = document.createElement('canvas'); o.width = Math.round(sw); o.height = Math.round(sh);
+    o.getContext('2d').drawImage(c, sx, sy, sw, sh, 0, 0, o.width, o.height);
+    return o;
+  }
+  function dous(n) { return (n < 10 ? '0' : '') + n; }
+
+  enviar.addEventListener('click', function () {
+    var o = exportar(), d = new Date();
+    var marca = d.getFullYear() + dous(d.getMonth() + 1) + dous(d.getDate()) + '_' + dous(d.getHours()) + dous(d.getMinutes());
+    var texto = 'Asino as autorizacións de representación que recibín en PDF. ' + d.toLocaleString('es-ES');
+    o.toBlob(function (blob) {
+      var f = new File([blob], 'sinatura_' + marca + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], text: texto }).then(function () {
+          aviso.style.color = '#0f766e'; aviso.textContent = 'Grazas. Se xa a mandou por WhatsApp, pode pechar esta páxina.';
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') { aviso.style.color = '#b91c1c'; aviso.textContent = 'Non se enviou. Prema Enviar outra vez.'; }
+          else manual(o);
+        });
+      } else manual(o);
+    }, 'image/png');
+  });
+  function manual(o) {
+    var url = o.toDataURL('image/png');
+    document.getElementById('img').src = url; document.getElementById('baixar').href = url;
+    document.getElementById('asinar').style.display = 'none'; document.getElementById('final').style.display = 'flex';
+  }
+})();
+</script>
+</body>
+</html>
