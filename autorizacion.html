@@ -9,7 +9,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:1.3rem;margin:.5rem 0}h2{font-size:1.05rem;margin:0 0 .5rem}
 .card{background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:16px;margin:14px 0}
 .f{display:block;margin:.6rem 0;color:#4b5563;font-size:.9rem}
-.f input{display:block;width:100%;margin-top:3px;padding:9px;font:inherit;border:1px solid #9ca3af;border-radius:8px;color:#111;background:#fff}
+.f input,.f select{display:block;width:100%;margin-top:3px;padding:9px;font:inherit;border:1px solid #9ca3af;border-radius:8px;color:#111;background:#fff}
 p{margin:.5rem 0}label.ck{display:flex;gap:10px;align-items:flex-start;margin:.6rem 0}
 canvas{width:100%;height:180px;border:2px dashed #9ca3af;border-radius:8px;background:#fff;touch-action:none;display:block}
 button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer;margin:8px 8px 0 0}
@@ -21,7 +21,7 @@ button.sec{background:#fff;color:#1d4ed8}button:disabled{opacity:.45;cursor:not-
 <p class="small">Rellena los datos, marca las autorizaciones, firma en el recuadro y pulsa «Enviar por WhatsApp».</p>
 
 <section class="card"><h2>Datos de la persona otorgante</h2>
-<input type="hidden" id="resp" value="g">
+<label class="f">Cliente de *<select id="resp"><option value="g">Galiciasolar</option><option value="r">Ingeniería Frieiro (Rubén Frieiro)</option></select></label>
 <label class="f">Nombre y apellidos *<input id="nombre" autocomplete="off"></label>
 <label class="f">NIF *<input id="nif" autocomplete="off"></label>
 <label class="f">Domicilio *<input id="domicilio" autocomplete="off"></label>
@@ -76,7 +76,7 @@ addEventListener('resize',()=>{if(cv.getBoundingClientRect().width!==W)size()});
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',upd));document.querySelectorAll('input[type=checkbox]').forEach(i=>i.addEventListener('change',upd));
 $('resp').onchange=resp;
 $('clr').onclick=size;
-if($('new'))$('new').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});$('resp').value='g';resp();$('msg').textContent='';size();scrollTo(0,0)};
+{const d=new URLSearchParams(location.search).get('de');if(d==='r'||d==='g')$('resp').value=d}
 size();resp();
 
 function hoja(){const v=i=>$(i).value.trim(),now=new Date();
