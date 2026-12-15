@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autorizaciones de representación · José Pita</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f3f4f6;color:#1f2937}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:.5rem 0}h2{font-size:1.05rem;margin:0 0 .5rem}
+.card{background:#fff;border:1px solid #d1d5db;border-radius:10px;padding:16px;margin:14px 0}
+.f{display:block;margin:.6rem 0;color:#4b5563;font-size:.9rem}
+.f input{display:block;width:100%;margin-top:3px;padding:9px;font:inherit;border:1px solid #9ca3af;border-radius:8px;color:#111;background:#fff}
+p{margin:.5rem 0}label.ck{display:flex;gap:10px;align-items:flex-start;margin:.6rem 0}
+canvas{width:100%;height:180px;border:2px dashed #9ca3af;border-radius:8px;background:#fff;touch-action:none;display:block}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.sec{background:#fff;color:#1d4ed8}button:disabled{opacity:.45;cursor:not-allowed}
+.btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#15803d;color:#fff;text-decoration:none;margin:8px 8px 0 0}.btn.off{opacity:.45;pointer-events:none}
+.msg{margin-top:10px;font-weight:600}.small{font-size:.85rem;color:#6b7280}
+</style></head><body><main>
+<h1>Autorizaciones de representación</h1>
+<p class="small">Rellena los datos, marca las autorizaciones, firma en el recuadro y pulsa «Enviar por WhatsApp».</p>
+
+<section class="card"><h2>Datos de la persona otorgante</h2>
+<input type="hidden" id="resp" value="g">
+<label class="f">Nombre y apellidos *<input id="nombre" autocomplete="off"></label>
+<label class="f">NIF *<input id="nif" autocomplete="off"></label>
+<label class="f">Domicilio *<input id="domicilio" autocomplete="off"></label>
+<label class="f">Dirección del inmueble (si es distinta)<input id="inmueble" autocomplete="off"></label>
+<label class="f">Teléfono *<input id="tel" type="tel" autocomplete="off"></label>
+<label class="f">Correo *<input id="correo" type="email" autocomplete="off"></label>
+<label class="f">Lugar de la firma *<input id="lugar" autocomplete="off"></label></section>
+
+<section class="card"><h2>Persona representante</h2>
+<p>Rubén Frieiro Castaño · NIF 45905461Z<br>607 27 95 10 · rufrieiro@gmail.com</p></section>
+
+<section class="card"><h2>1. Certificado de eficiencia energética (IN413C/D)</h2>
+<p id="t1">Autorizo a la persona representante para que, en relación con la inscripción o modificación del certificado de eficiencia energética del edificio indicado en el Registro de certificados de eficiencia energética de edificios, facilite las actuaciones necesarias para la instrucción del expediente, aporte los datos y documentos que se soliciten, reciba todo tipo de comunicaciones, formule peticiones y solicitudes, presente escritos y alegaciones y firme cuanto sea preciso hasta la resolución del procedimiento.</p>
+<label class="ck"><input type="checkbox" id="c1"> Acepto esta autorización.</label></section>
+
+<section class="card"><h2>2. Instalaciones (IN614C / IN622B / IN407B)</h2>
+<p id="t2">Autorizo a la persona representante para que, en relación con las instalaciones del inmueble indicado (instalación eléctrica de baja tensión y autoconsumo, e instalaciones térmicas), presente y firme la documentación, reciba notificaciones, subsane requerimientos y realice los trámites necesarios ante la Administración hasta la resolución del procedimiento. Los avisos de notificación se enviarán al teléfono y correo de la persona representante.</p>
+<label class="ck"><input type="checkbox" id="c2"> Acepto esta autorización.</label></section>
+
+<section class="card"><h2>3. Información sobre protección de datos</h2>
+<div id="t3">
+<p><b>Responsable:</b> <span id="tresp">(elegir arriba «Cliente de»)</span></p>
+<p><b>Finalidad:</b> tramitar los expedientes indicados en las autorizaciones anteriores, elaborar la documentación técnica y facturar el servicio.</p>
+<p><b>Base jurídica:</b> la ejecución del encargo solicitado (art. 6.1.b RGPD) y el cumplimiento de obligaciones legales, como las fiscales (art. 6.1.c RGPD). Los datos son necesarios: sin ellos no se pueden tramitar los expedientes.</p>
+<p><b>Destinatarios:</b> la Xunta de Galicia y demás administraciones competentes, la empresa distribuidora de electricidad<span id="tdest"></span>. Se usan proveedores de servicios informáticos (almacenamiento, correo y herramientas de gestión), algunos situados fuera del Espacio Económico Europeo, con las garantías de los arts. 45 y 46 RGPD.</p>
+<p><b>Conservación:</b> mientras dure la tramitación y, después, bloqueados durante los plazos de prescripción de las responsabilidades legales; transcurridos estos, se destruyen.</p>
+<p><b>Derechos:</b> acceso, rectificación, supresión, limitación, oposición y portabilidad, escribiendo al contacto del responsable. También puede reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).</p>
+</div>
+<label class="ck"><input type="checkbox" id="c3"> He leído la información sobre protección de datos.</label></section>
+
+<section class="card"><h2>Firma</h2>
+<canvas id="pad"></canvas>
+<button class="sec" id="clr">Borrar firma</button>
+<button id="wa" disabled>Enviar por WhatsApp</button>
+<p class="small">Al pulsar, elige WhatsApp y el chat de Rubén. Se envía el documento firmado como imagen.</p>
+<div class="msg" id="msg"></div>
+<p class="small">Los datos no se conservan al cerrar la página. Esta firma manuscrita digital no equivale a una firma electrónica cualificada.</p></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('pad'),ctx=cv.getContext('2d');let drawing=false,has=false,W=0;
+const R={g:['GALICIASOLAR, SL, NIF B44651859. Contacto: galiciasolar@galiciasolar.es. Rubén Frieiro Castaño (Ingeniería Frieiro), NIF 45905461Z, trata los datos por cuenta de GALICIASOLAR, SL como encargado del tratamiento.',' y los encargados del tratamiento que prestan servicios al responsable'],r:['Rubén Frieiro Castaño (Ingeniería Frieiro), NIF 45905461Z. Contacto: rufrieiro@gmail.com · 607 27 95 10.',', la empresa instaladora y la gestoría fiscal'],'':['(elegir arriba «Cliente de»)','']};
+function resp(){const r=R[$('resp').value];$('tresp').textContent=r[0];$('tdest').textContent=r[1];upd()}
+const req=['resp','nombre','nif','domicilio','tel','correo','lugar'];
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;cv.width=r.width*d;cv.height=r.height*d;ctx.scale(d,d);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.strokeStyle='#111';has=false;upd()}
+function upd(){$('wa').disabled=!(has&&req.every(i=>$(i).value.trim())&&($('c1').checked||$('c2').checked)&&$('c3').checked)}
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();has=true;upd()});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drawing=false));
+addEventListener('resize',()=>{if(cv.getBoundingClientRect().width!==W)size()});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',upd));document.querySelectorAll('input[type=checkbox]').forEach(i=>i.addEventListener('change',upd));
+$('resp').onchange=resp;
+$('clr').onclick=size;
+if($('new'))$('new').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value='';i.checked=false});$('resp').value='g';resp();$('msg').textContent='';size();scrollTo(0,0)};
+// Datos de José Pita: van en la propia dirección (?nombre=..&nif=..&tel=..) para no guardar datos personales en el repositorio público
+const Q=new URLSearchParams(location.search);
+['nombre','nif','domicilio','inmueble','tel','correo','lugar'].forEach(k=>{if(Q.get(k))$(k).value=Q.get(k)});
+if(Q.get('resp')&&R[Q.get('resp')])$('resp').value=Q.get('resp');
+size();resp();
+
+function hoja(){const v=i=>$(i).value.trim(),now=new Date();
+const P=['Otorgante: '+v('nombre')+', NIF '+v('nif')+', '+v('domicilio')+'. Tel. '+v('tel')+', '+v('correo'),'Inmueble: '+(v('inmueble')||v('domicilio')),'Representante: Rubén Frieiro Castaño, NIF 45905461Z'];
+[['c1','t1','Certificado de eficiencia energética (IN413C/D)'],['c2','t2','Instalaciones (IN614C / IN622B / IN407B)'],['c3','t3','Información sobre protección de datos (leída)']].forEach(([c,t,h])=>{if($(c).checked){P.push('#'+h);const e=$(t);(e.children.length&&e.querySelector('p')?[...e.querySelectorAll('p')]:[e]).forEach(x=>P.push(x.textContent.trim()))}});
+P.push(v('lugar')+', '+now.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})+' · firmado a las '+now.toLocaleTimeString('es-ES'));
+const W=1000,M=50,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=4000;x.fillStyle='#fff';x.fillRect(0,0,W,4000);x.fillStyle='#111';let y=80;
+x.font='bold 32px sans-serif';x.fillText('Autorizaciones de representación firmadas',M,y);y+=50;
+P.forEach(p=>{const h=p[0]==='#';x.font=(h?'bold 24px':'20px')+' sans-serif';let l='';(h?p.slice(1):p).split(/\s+/).forEach(w=>{const t=l?l+' '+w:w;if(l&&x.measureText(t).width>W-2*M){x.fillText(l,M,y);y+=28;l=w}else l=t});x.fillText(l,M,y);y+=40});
+const hf=420*cv.height/cv.width;x.drawImage(cv,M,y,420,hf);y+=hf+10;x.fillRect(M,y,420,2);
+const o=document.createElement('canvas');o.width=W;o.height=y+40;o.getContext('2d').drawImage(c,0,0);return o}
+$('wa').onclick=()=>{const u=hoja().toDataURL('image/png'),bin=atob(u.split(',')[1]),a=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+const n=$('nombre').value.trim(),f=new File([a],'Autorizacion_firmada.png',{type:'image/png'}),d={files:[f],text:'Soy '+n+'. Adjunto las autorizaciones firmadas.'};
+if(navigator.canShare&&navigator.canShare(d))navigator.share(d).then(()=>$('msg').textContent='Enviado.').catch(()=>$('msg').textContent='No se envió. Pulsa otra vez.');
+else{$('msg').innerHTML='Mantén pulsada la imagen, guárdala y envíala por WhatsApp.';const i=new Image();i.src=u;i.style.width='100%';$('msg').append(i)}};
+</script></main></body></html>
